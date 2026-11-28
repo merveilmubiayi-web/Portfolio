@@ -230,4 +230,63 @@ links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{links.cla
 document.getElementById('year').textContent=new Date().getFullYear();const items=document.querySelectorAll('.reveal');
 if('IntersectionObserver'in window&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.12});items.forEach(el=>io.observe(el))}else items.forEach(el=>el.classList.add('visible'));
 const dot=document.getElementById('cursorDot');if(window.matchMedia('(hover:hover) and (pointer:fine)').matches){window.addEventListener('pointermove',e=>{dot.style.left=e.clientX+'px';dot.style.top=e.clientY+'px'},{passive:true})}})();</script>
+
+<style>
+@media (prefers-reduced-motion:no-preference){
+:root{--pin:3}
+.intro-stage{height:calc((var(--pin) + 1)*100svh)}
+.portfolio-shell{margin-top:-100svh}
+.intro-screen{--beat:0;--h1o:1}
+.intro-photo{transform:translate3d(0,calc(var(--beat)*-4%),0) scale(calc(1 + var(--beat)*.55))}
+.intro-screen:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 58%,transparent 18%,rgba(10,10,10,.9) 100%);opacity:calc(.15 + var(--beat)*.85)}
+.intro-content{opacity:var(--h1o);filter:blur(calc((1 - var(--h1o))*14px));transform:translate3d(0,calc((1 - var(--h1o))*-44px),0)}
+.beats{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding:0 max(22px,6vw);pointer-events:none}
+.beat{grid-area:1/1;margin:0;text-align:center;color:#fff;font:800 clamp(40px,9vw,112px)/1 var(--display);letter-spacing:-.07em;opacity:var(--o,0);filter:blur(calc((1 - var(--o,0))*16px));transform:translate3d(0,calc((1 - var(--o,0))*40px),0) scale(calc(.93 + var(--o,0)*.07))}
+.beat em{font-style:normal;color:#e1b49e}
+.project-grid{display:flex;flex-direction:column;gap:14vh;max-width:1040px;margin-inline:auto}
+.project-card.reveal{position:sticky;top:calc(84px + var(--i,0)*16px);transform-origin:50% 0;transition:opacity .7s ease var(--delay,0ms)}
+.project-card.reveal.visible,.project-card.reveal.visible:hover{transform:scale(var(--s,1));filter:brightness(var(--br,1))}
+@media(min-width:860px){.project-card{flex-direction:row}.project-visual{flex:0 0 46%;height:auto;min-height:360px}.project-info{flex:1;justify-content:center}}
+.reel{position:relative;height:calc((var(--n,4) + 1)*100svh);background:#171614}
+.reel-sticky{position:sticky;top:0;height:100svh;overflow:hidden}
+.reel-bgs{position:absolute;inset:0}
+.reel-bgs i{position:absolute;inset:-10%;background:center/cover no-repeat;filter:blur(30px) brightness(.5) saturate(1.15);opacity:0}
+.reel-title{position:absolute;z-index:3;left:max(22px,5vw);top:max(76px,12svh);margin:0;color:#fff;font:800 clamp(34px,6.4vw,84px)/.98 var(--display);letter-spacing:-.07em}
+.reel-card{--w:min(64vw,420px);position:absolute;z-index:2;width:var(--w);aspect-ratio:4/3;margin:0;padding:6px;background:#fffefa;box-shadow:0 30px 70px rgba(0,0,0,.45);left:calc(var(--x)*(100% - var(--w)));top:calc(var(--y)*(100% - var(--w)*.75));opacity:var(--p,0);transform:translate3d(0,calc((1 - var(--p,0))*70px),0) rotate(calc(var(--r)*1deg)) scale(calc(.86 + var(--p,0)*.14))}
+.reel-card img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
+}
+</style>
+<script>
+(()=>{
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const $=s=>document.querySelector(s),cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),
+stage=$('.intro-stage'),scr=$('.intro-screen'),about=$('#about');
+if(!stage||!scr)return;
+const PIN=+getComputedStyle(document.documentElement).getPropertyValue('--pin')||3;
+/* 1 · intro : zoom + phrases qui se remplacent */
+const bt=document.createElement('div');bt.className='beats';bt.setAttribute('aria-hidden','true');
+bt.innerHTML='<p class="beat">Sites web.<br>Applications.<br><em>Assistants IA.</em></p><p class="beat">Depuis Kinshasa.<br><em>Ouvert au monde.</em></p>';
+scr.appendChild(bt);const[b1,b2]=bt.children;
+/* 2 · collage sur fond flou (images reprises des cartes projets) */
+const imgs=[...document.querySelectorAll('.project-image')].slice(0,4),pos=[[.72,.1,-5],[.05,.52,4],[.62,.55,-3],[.33,.3,6]],cards=[],bgs=[];let reel;
+if(imgs.length&&about){reel=document.createElement('section');reel.className='reel';reel.setAttribute('aria-hidden','true');reel.style.setProperty('--n',imgs.length);
+reel.innerHTML='<div class="reel-sticky"><div class="reel-bgs"></div><h2 class="reel-title">Aperçu<br>des projets</h2></div>';
+const st=reel.firstChild,bg=st.firstChild;
+imgs.forEach((im,i)=>{const b=document.createElement('i');b.style.backgroundImage='url("'+im.src+'")';bg.appendChild(b);bgs.push(b);
+const f=document.createElement('figure'),g=new Image(),[x,y,r]=pos[i];f.className='reel-card';f.style.cssText='--x:'+x+';--y:'+y+';--r:'+r;g.src=im.src;g.alt='';f.appendChild(g);st.appendChild(f);cards.push(f)});
+about.before(reel)}
+/* 3 · cartes projets empilées */
+const pc=[...document.querySelectorAll('.project-card')];pc.forEach((c,i)=>c.style.setProperty('--i',i));
+const rule=$('.entry-transition-rule');let tick=0;
+const upd=()=>{tick=0;const y=scrollY,H=innerHeight,t=cl(y/((PIN-1)*H)),e=cl((y-PIN*H)/H),f=n=>n.toFixed(3);
+scr.style.setProperty('--beat',f(t));scr.style.setProperty('--h1o',f(1-cl((t-.06)/.14)));
+b1.style.setProperty('--o',f(Math.min(cl((t-.18)/.12),cl((.62-t)/.12))));b2.style.setProperty('--o',f(cl((t-.6)/.14)));
+document.documentElement.style.setProperty('--intro-progress',f(e));rule&&rule.style.setProperty('--entry-progress',f(e));
+if(reel){const r=reel.getBoundingClientRect(),n=imgs.length,k=cl(-r.top/Math.max(1,r.height-H))*n*1.1;
+cards.forEach((c,i)=>c.style.setProperty('--p',f(cl(k-i+.2))));
+bgs.forEach((b,i)=>b.style.opacity=f(cl(k-i+.2)-(i<n-1?cl(k-i-.8):0)))}
+pc.forEach((c,i)=>{const nx=pc[i+1];if(!nx)return;const a=c.getBoundingClientRect(),s=cl((a.bottom-nx.getBoundingClientRect().top)/a.height);c.style.setProperty('--s',f(1-s*.06));c.style.setProperty('--br',f(1-s*.3))})};
+addEventListener('scroll',()=>{tick||(tick=requestAnimationFrame(upd))},{passive:true});addEventListener('resize',upd);upd()
+})();
+</script>
 </body></html>
