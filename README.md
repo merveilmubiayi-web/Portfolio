@@ -30,9 +30,15 @@ Basé à **Kinshasa, République démocratique du Congo**, je suis ouvert aux mi
 
 Les projets présentés correspondent à des réalisations et prototypes de niveaux d'avancement différents. Pour voir les interfaces et le contexte de chaque réalisation, consulte le portfolio.
 
-## Technologies
+## Documentation du dépôt
 
-Mes choix techniques varient selon les besoins du produit. J'interviens notamment sur le développement front-end et back-end, l'intégration d'APIs, l'authentification, les bases de données et les fonctionnalités assistées par IA.
+- [Fonctionnalités](docs/FEATURES.md)
+- [Architecture technique](docs/ARCHITECTURE.md)
+- [Guide de contribution](CONTRIBUTING.md)
+
+## Technologies et approche
+
+Le site est actuellement une vitrine statique construite avec HTML, CSS et JavaScript natifs. Les choix techniques des autres projets varient selon les besoins du produit.
 
 ## Formation
 
